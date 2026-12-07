@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión y Auditoría de Horarios - Jefatura de Estudios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Header -->
+  <header class="bg-indigo-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="bg-indigo-700 p-3 rounded-xl shadow-inner text-indigo-200">
+          <i class="fa-solid fa-calendar-check text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Plataforma de Horarios GHC Peñalara</h1>
+          <p class="text-indigo-200 text-sm">Equipo de Jefatura de Estudios • Sistema Multiusuario</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3 text-sm bg-indigo-800/80 px-4 py-2 rounded-lg border border-indigo-700">
+        <span class="inline-block w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse"></span>
+        <span class="text-indigo-100 font-medium">Servicio Central Conectado</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl mx-auto px-6 py-10 w-full flex flex-col justify-center">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight sm:text-4xl">
+        ¿Qué deseas gestionar hoy?
+      </h2>
+      <p class="mt-3 text-base text-slate-600">
+        Configura los parámetros comunes del centro, carga los ficheros de trabajo y accede a cualquiera de los módulos.
+      </p>
+    </div>
+
+    <!-- Cuadro Central: Parámetros del Centro y Gestión de Ficheros -->
+    <div class="bg-white rounded-2xl p-6 border-2 border-slate-300 shadow-lg mb-8 max-w-7xl mx-auto w-full space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center text-xl shadow-inner">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Parámetros del Centro y Ficheros de Entrada</h3>
+            <p class="text-xs text-slate-500">Configuración compartida para la comprobación del .xghc y la auditoría posterior (.xrho)</p>
+          </div>
+        </div>
+
+        <!-- Resumen rápido de ficheros cargados -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <div class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 max-w-[230px] flex items-center space-x-1.5">
+            <span class="text-amber-700 font-bold shrink-0">ITACA:</span>
+            <span id="estadoFicheroItaca" class="text-slate-500 truncate">Comprobando...</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 max-w-[280px] flex items-center space-x-1.5">
+            <span class="text-teal-700 font-bold shrink-0">.xghc:</span>
+            <span id="estadoFicheroXghc" class="text-slate-500 truncate">Comprobando...</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 max-w-[250px] flex items-center space-x-1.5">
+            <span class="text-indigo-700 font-bold shrink-0">.xrho:</span>
+            <span id="estadoFicheroXrho" class="text-slate-500 truncate">Comprobando...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- Parámetros del Centro -->
+        <a href="/parametros" class="group p-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white shadow-sm hover:shadow-md transition-all flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-white/10 text-indigo-300 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight">Parámetros</div>
+            <div class="text-[11px] text-slate-300 truncate">Expectativas del centro</div>
+          </div>
+        </a>
+
+        <!-- Cargar Datos ITACA -->
+        <button type="button" id="btnPortalCargarItaca" class="text-left p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 shadow-xs hover:shadow transition-all flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-file-code"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight">Importar ITACA</div>
+            <div class="text-[11px] text-amber-800 truncate">Fichero .xml oficial</div>
+          </div>
+        </button>
+
+        <!-- Cargar .xghc -->
+        <button type="button" id="btnPortalCargarXghc" class="text-left p-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-950 shadow-xs hover:shadow transition-all flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-teal-600 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight">Importar .xghc</div>
+            <div class="text-[11px] text-teal-800 truncate">Fichero de preparación</div>
+          </div>
+        </button>
+
+        <!-- Nuevo .xghc -->
+        <button type="button" id="btnPortalNuevoXghc" class="text-left p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950 shadow-xs hover:shadow transition-all flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-rose-600 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-file-circle-plus"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight">Nuevo .xghc</div>
+            <div class="text-[11px] text-rose-800 truncate">Reiniciar tablas</div>
+          </div>
+        </button>
+
+        <!-- Importar .xrho (Auditoría) -->
+        <button type="button" id="btnPortalImportarXrho" class="text-left p-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-950 shadow-xs hover:shadow transition-all flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-file-arrow-up"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight">Importar .xrho</div>
+            <div class="text-[11px] text-indigo-800 truncate">Fichero de auditoría</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Módulos principales -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 max-w-7xl mx-auto w-full">
+      
+      <!-- Tarjeta 1: Preparación de Horarios (Importación) -->
+      <div class="relative bg-white rounded-2xl p-6 border-2 border-amber-500 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between transform hover:-translate-y-1">
+        <div class="absolute -top-3.5 right-6 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+          Importación ITACA
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center text-xl shadow-inner">
+              <i class="fa-solid fa-file-import"></i>
+            </div>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Preparación de horarios (Importación)</h3>
+          <p class="text-slate-600 text-sm leading-relaxed mb-6">
+            Consultas de comparación de ficheros ITACA con el .xghc del curso anterior para determinar y seleccionar qué entidades pasan al nuevo horario escolar.
+          </p>
+        </div>
+        <a href="/preparacion?modo=importacion#importacion-sesiones" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+          <span>Acceder a importación</span>
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+
+      <!-- Tarjeta 2: Preparación de Horarios (Edición) -->
+      <div class="relative bg-white rounded-2xl p-6 border-2 border-teal-600 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between transform hover:-translate-y-1">
+        <div class="absolute -top-3.5 right-6 bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+          Edición de Tablas
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center text-xl shadow-inner">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Preparación de horarios (Edición)</h3>
+          <p class="text-slate-600 text-sm leading-relaxed mb-6">
+            Consultas de edición de las tablas del nuevo horario, asignación de recursos y configuración de plantillas semanales de disponibilidad estilo Peñalara.
+          </p>
+        </div>
+        <a href="/preparacion?modo=edicion#edicion-sesiones" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+          <span>Acceder a edición de tablas</span>
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+
+      <!-- Tarjeta 3: Preparación de Horarios (Revisión .xghc) -->
+      <div class="relative bg-white rounded-2xl p-6 border-2 border-sky-600 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between transform hover:-translate-y-1">
+        <div class="absolute -top-3.5 right-6 bg-sky-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+          Revisión .xghc
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-sky-100 text-sky-700 rounded-2xl flex items-center justify-center text-xl shadow-inner">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Preparación de horarios (Revisión)</h3>
+          <p class="text-slate-600 text-sm leading-relaxed mb-4">
+            Consultas de comprobación de la información del fichero que se exportará como .xghc antes de generar horarios en Peñalara.
+          </p>
+          <ul class="space-y-2 text-xs text-slate-600 mb-6">
+            <li class="flex items-center"><i class="fa-solid fa-check text-sky-600 mr-2 text-xs"></i> Cantidad: Horarios de Grupos</li>
+            <li class="flex items-center"><i class="fa-solid fa-check text-sky-600 mr-2 text-xs"></i> Cantidad: Horarios de Profesores</li>
+          </ul>
+        </div>
+        <a href="/revision" class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+          <span>Acceder a revisión .xghc</span>
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+
+      <!-- Tarjeta 4: Revisión y Auditoría de Horarios (.xrho) -->
+      <div class="relative bg-white rounded-2xl p-6 border-2 border-indigo-600 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between transform hover:-translate-y-1">
+        <div class="absolute -top-3.5 right-6 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+          Auditoría Peñalara
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center text-xl shadow-inner">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+            </div>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Revisión y Auditoría de Horarios (.xrho)</h3>
+          <p class="text-slate-600 text-sm leading-relaxed mb-4">
+            Ingesta rápida de soluciones generadas por GHC Peñalara. Auditoría de cantidad, cuadro de mando ejecutivo, 20 reglas de calidad y análisis diferencial.
+          </p>
+          <ul class="space-y-2 text-xs text-slate-600 mb-6">
+            <li class="flex items-center"><i class="fa-solid fa-check text-emerald-600 mr-2 text-xs"></i> Cuadro de Mando y Descuadres de Horas</li>
+            <li class="flex items-center"><i class="fa-solid fa-check text-emerald-600 mr-2 text-xs"></i> 20 Reglas de Calidad Pedagógica</li>
+            <li class="flex items-center"><i class="fa-solid fa-check text-emerald-600 mr-2 text-xs"></i> Análisis Diferencial (.xrho)</li>
+          </ul>
+        </div>
+        <a href="/app" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+          <span>Acceder a Auditoría .xrho</span>
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Características Multi-Usuario -->
+    <div class="mt-16 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+      <div class="p-4 bg-white/60 rounded-xl border border-slate-200/80">
+        <i class="fa-solid fa-users text-indigo-600 text-xl mb-2"></i>
+        <h4 class="font-bold text-slate-800 text-sm">Multiusuario Concurrente</h4>
+        <p class="text-xs text-slate-500 mt-1">Los 3 jefes de estudios pueden consultar y auditar en paralelo sin conflictos.</p>
+      </div>
+      <div class="p-4 bg-white/60 rounded-xl border border-slate-200/80">
+        <i class="fa-solid fa-file-shield text-indigo-600 text-xl mb-2"></i>
+        <h4 class="font-bold text-slate-800 text-sm">Importación Directa .xrho</h4>
+        <p class="text-xs text-slate-500 mt-1">Lectura instantánea de los ficheros nativos de GHC Peñalara en menos de 1 segundo.</p>
+      </div>
+      <div class="p-4 bg-white/60 rounded-xl border border-slate-200/80">
+        <i class="fa-solid fa-sliders text-indigo-600 text-xl mb-2"></i>
+        <h4 class="font-bold text-slate-800 text-sm">Parámetros Personalizables</h4>
+        <p class="text-xs text-slate-500 mt-1">Configuración adaptable de sedes, aulas de referencia, horas lectivas y umbrales.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-100 border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Centro Educativo de Secundaria y Formación Profesional • Módulo de Jefatura de Estudios
+  </footer>
+
+  <!-- Modal: Cargar Datos de ITACA (.xml) -->
+  <div id="modalCargarItaca" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-amber-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-3 text-amber-700">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-file-code"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Cargar Datos de ITACA</h3>
+            <p class="text-xs text-slate-500">Importar fichero XML exportado desde ITACA</p>
+          </div>
+        </div>
+        <button type="button" id="btnCerrarModalCargarItaca" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+        Selecciona el fichero XML exportado desde ITACA (ej. <code>EntidadesHorario...xml</code>). Actualizará la referencia oficial para comparar contra el fichero .xghc.
+      </div>
+      <div id="dropZoneItaca" class="border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50">
+        <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-600 mb-2"></i>
+        <p class="text-xs font-bold text-slate-800" id="textoArchivoItacaSeleccionado">Haz clic aquí o arrastra tu archivo .xml de ITACA</p>
+        <input type="file" id="inputArchivoItacaDirecto" accept=".xml" class="hidden">
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+        <button type="button" id="btnCancelarCargarItaca" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
+        <button type="button" id="btnEjecutarCargaItaca" disabled class="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg flex items-center space-x-1.5 opacity-40 cursor-not-allowed">
+          <i class="fa-solid fa-upload"></i>
+          <span>Importar Datos de ITACA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cargar Fichero .xghc -->
+  <div id="modalCargar" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-teal-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-3 text-teal-700">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-file-import"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Cargar Fichero .xghc</h3>
+            <p class="text-xs text-slate-500">Importar archivo de GHC Peñalara a la base de datos de preparación</p>
+          </div>
+        </div>
+        <button type="button" id="btnCerrarModalCargar" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="dropZoneXghc" class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50">
+        <i class="fa-solid fa-cloud-arrow-up text-3xl text-teal-600 mb-2"></i>
+        <p class="text-xs font-bold text-slate-800" id="textoArchivoSeleccionado">Haz clic aquí o arrastra tu archivo .xghc</p>
+        <input type="file" id="inputCargarFicheroXghc" accept=".xghc" class="hidden">
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+        <button type="button" id="btnCancelarCargar" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
+        <button type="button" id="btnEjecutarCargaXghc" disabled class="px-4 py-2 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center space-x-1.5 opacity-40 cursor-not-allowed">
+          <i class="fa-solid fa-upload"></i>
+          <span>Cargar en Base de Datos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo .xghc (Confirmar borrado completo) -->
+  <div id="modalNuevo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-rose-200">
+      <div class="flex items-center space-x-3 text-rose-700 border-b border-slate-100 pb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-xl flex-shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Nuevo .xghc (Reiniciar Tablas)</h3>
+          <p class="text-xs text-slate-500">Esta acción no se puede deshacer</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Esta acción <strong>borrará el contenido de todas las tablas</strong> de preparación de horarios (grupos, sesiones, aulas, profesores, materias, etc.).
+      </p>
+      <div class="space-y-1.5">
+        <label for="inputConfirmarBorrar" class="block text-xs font-semibold text-slate-700">
+          Escribe <code class="bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">Borrar</code> para confirmar:
+        </label>
+        <input type="text" id="inputConfirmarBorrar" placeholder="Borrar" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+        <button type="button" id="btnCancelarNuevo" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
+        <button type="button" id="btnConfirmarBorrar" disabled class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center space-x-1.5 opacity-40 cursor-not-allowed">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Borrar y Crear Nuevo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Importar .xrho (Auditoría) -->
+  <div id="modalImportar" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-indigo-200 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center">
+          <i class="fa-solid fa-file-arrow-up text-indigo-600 mr-2"></i> Importar Solución .xrho
+        </h3>
+        <button type="button" id="btnCerrarModalImportar" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="formImportar" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Archivo de Horarios (.xrho de GHC)</label>
+          <input type="file" id="inputArchivoXrho" accept=".xrho" required class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-lg p-1">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Código de Versión (ej. v2, v3...)</label>
+          <input type="text" id="inputCodigoVersion" placeholder="Dejar en blanco para asignar v2, v3 automáticamente" class="w-full text-xs px-3 py-2 bg-slate-50 border rounded-lg">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Notas o Cambios Realizados</label>
+          <textarea id="inputNotasVersion" rows="3" placeholder="Ej. Reubicada guardia de Juan y optativas de 4ESO" class="w-full text-xs px-3 py-2 bg-slate-50 border rounded-lg"></textarea>
+        </div>
+        <div class="border-t pt-3 flex justify-end space-x-2">
+          <button type="button" id="btnCancelarModalImportar" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs">Cancelar</button>
+          <button type="submit" id="btnSubmitImportar" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow flex items-center space-x-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Procesar e Importar</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/portal.js?v=20261207_v1"></script>
+</body>
+</html>

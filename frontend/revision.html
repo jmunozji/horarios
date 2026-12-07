@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Preparación de Horarios (Revisión .xghc) - GHC Peñalara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Barra Superior -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1800px] w-full mx-auto px-4 py-3.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="text-slate-300 hover:text-white transition-colors" title="Volver al Portal Principal">
+          <i class="fa-solid fa-arrow-left text-lg"></i>
+        </a>
+        <div class="bg-sky-600 p-2 rounded-lg text-white shadow-inner">
+          <i class="fa-solid fa-clipboard-check text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg font-bold leading-tight">Preparación de horarios (Revisión)</h1>
+            <span id="badgeFicheroXghc" class="hidden sm:inline-block bg-sky-900/80 border border-sky-500/40 text-sky-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+              Cargando .xghc...
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Comprobación previa del fichero que se exportará como .xghc</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/20 transition-colors">
+          <i class="fa-solid fa-house mr-1"></i>Portal
+        </a>
+        <a href="/parametros" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/20 transition-colors">
+          <i class="fa-solid fa-sliders mr-1"></i>Parámetros
+        </a>
+        <a href="/preparacion?modo=edicion#edicion-sesiones" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition-colors">
+          <i class="fa-solid fa-pen-to-square mr-1"></i>Edición .xghc
+        </a>
+        <a href="/api/preparacion/exportar-xghc" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold shadow transition-colors">
+          <i class="fa-solid fa-download mr-1"></i>Exportar .xghc
+        </a>
+        <button type="button" onclick="cargarRevisionCantidad()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold transition-colors" title="Actualizar datos">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas de Revisión -->
+    <div class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-[1800px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 overflow-x-auto">
+        <button type="button" id="tab-rev-cantidad" class="px-4 py-2.5 text-xs font-bold border-b-2 border-sky-400 text-sky-300 flex items-center space-x-2 whitespace-nowrap">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Consultas de Cantidad (Grupos y Profesores)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-[1800px] w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- Tarjetas de Resumen -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <button type="button" onclick="seleccionarYFiltrar('grupos', 'descuadre')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-sky-400 hover:shadow transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Horarios de Grupos</span>
+          <i class="fa-solid fa-users-rectangle text-sky-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline space-x-2">
+          <span id="kpiGruposOk" class="text-2xl font-extrabold text-slate-900">--</span>
+          <span id="kpiGruposTotal" class="text-xs text-slate-500">de -- correctos</span>
+        </div>
+        <div id="kpiGruposIncid" class="mt-1 text-xs font-semibold text-slate-500">Comprobando...</div>
+      </button>
+
+      <button type="button" onclick="seleccionarYFiltrar('profes', 'descuadre')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-sky-400 hover:shadow transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Horarios de Profesores</span>
+          <i class="fa-solid fa-chalkboard-user text-sky-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline space-x-2">
+          <span id="kpiProfesOk" class="text-2xl font-extrabold text-slate-900">--</span>
+          <span id="kpiProfesTotal" class="text-xs text-slate-500">de -- correctos</span>
+        </div>
+        <div id="kpiProfesIncid" class="mt-1 text-xs font-semibold text-slate-500">Comprobando...</div>
+      </button>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Guardias Planificadas</span>
+          <i class="fa-solid fa-shield-halved text-amber-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline space-x-2">
+          <span id="kpiGuardiasTotal" class="text-2xl font-extrabold text-slate-900">--</span>
+          <span class="text-xs text-slate-500">sesiones en .xghc</span>
+        </div>
+        <div class="mt-1 text-xs text-slate-500">Asignadas a integrantes</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Reuniones Dpto (RDD)</span>
+          <i class="fa-solid fa-people-arrows text-teal-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline space-x-2">
+          <span id="kpiRddTotal" class="text-2xl font-extrabold text-slate-900">--</span>
+          <span class="text-xs text-slate-500">asistencias en .xghc</span>
+        </div>
+        <div class="mt-1 text-xs text-slate-500">Integrantes de reuniones RDD</div>
+      </div>
+    </section>
+
+    <!-- Selector de Sub-tabla y Filtros -->
+    <div class="flex items-center justify-between flex-wrap gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex space-x-2">
+        <button type="button" onclick="cambiarSubtabRevision('grupos')" id="subtab-rev-grupos" class="px-4 py-2 bg-sky-600 text-white font-bold rounded-lg text-xs shadow-sm">
+          Horarios de Grupos (0)
+        </button>
+        <button type="button" onclick="cambiarSubtabRevision('profes')" id="subtab-rev-profes" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors">
+          Horarios de Profesores (0)
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <input type="text" id="buscadorRevision" oninput="filtrarTablaRevision()" placeholder="Buscar por código, nombre o dpto..." class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-1 focus:ring-sky-500 w-64">
+        <select id="filtroEstadoRevision" onchange="filtrarTablaRevision()" class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none font-medium">
+          <option value="todos">Todos los estados</option>
+          <option value="descuadre">Solo con incidencias</option>
+          <option value="ok">Solo correctos</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabla de Horarios de Grupos -->
+    <div id="contenedorRevGrupos" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="w-full">
+        <table class="w-full text-left border-collapse text-xs table-auto">
+          <thead class="bg-slate-100/80 text-slate-700 uppercase font-bold border-b border-slate-200">
+            <tr>
+              <th onclick="ordenarRevGrupos('grupo')" class="py-3 px-4 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1.5">
+                  <span>Grupo</span>
+                  <i id="sort-rev-grp-grupo" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('nivel')" class="py-3 px-4 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1.5">
+                  <span>Nivel / Etapa</span>
+                  <i id="sort-rev-grp-nivel" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('modalidad')" class="py-3 px-4 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1.5">
+                  <span>Modalidad</span>
+                  <i id="sort-rev-grp-modalidad" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('familia')" class="py-3 px-4 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1.5">
+                  <span>Familia Profesional</span>
+                  <i id="sort-rev-grp-familia" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('numSesiones')" class="py-3 px-3 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1.5">
+                  <span>Sesiones</span>
+                  <i id="sort-rev-grp-numSesiones" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('horasAsignadas')" class="py-3 px-4 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1.5">
+                  <span>Horas Asignadas</span>
+                  <i id="sort-rev-grp-horasAsignadas" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('horasEsperadas')" class="py-3 px-4 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1.5">
+                  <span>Horas Esperadas</span>
+                  <i id="sort-rev-grp-horasEsperadas" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('diferencia')" class="py-3 px-4 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1.5">
+                  <span>Diferencia</span>
+                  <i id="sort-rev-grp-diferencia" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevGrupos('estado')" class="py-3 px-4 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1.5">
+                  <span>Estado</span>
+                  <i id="sort-rev-grp-estado" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th class="py-3 px-4 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRevGrupos" class="divide-y divide-slate-100">
+            <tr><td colspan="10" class="py-8 text-center text-slate-400">Cargando revisión de grupos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tabla de Horarios de Profesores -->
+    <div id="contenedorRevProfes" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Leyenda de colores y estados -->
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-slate-600 uppercase tracking-wide text-[10px]">Cifras:</span>
+          <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span><span class="text-emerald-700 font-bold">Verde:</span><span class="text-slate-600">Correcto</span></span>
+          <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span><span class="text-rose-700 font-bold">Rojo:</span><span class="text-slate-600">Déficit</span></span>
+          <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span><span class="text-purple-700 font-bold">Morado:</span><span class="text-slate-600">Exceso</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-slate-600 uppercase tracking-wide text-[10px]">Estado:</span>
+          <span class="inline-flex items-center space-x-1"><span class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Correcto</span></span>
+          <span class="inline-flex items-center space-x-1.5"><span class="bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Exceso</span><span class="text-slate-600">Tiene exceso de horas en algunos apartados que llevan a un exceso total</span></span>
+          <span class="inline-flex items-center space-x-1.5"><span class="bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Déficit</span><span class="text-slate-600">Tiene déficit de horas en algunos apartados que llevan a un déficit global</span></span>
+          <span class="inline-flex items-center space-x-1.5"><span class="bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Descuadre</span><span class="text-slate-600">Tiene déficit en unos apartados y exceso en otros</span></span>
+        </div>
+      </div>
+      <div class="w-full">
+        <table class="w-full text-left border-collapse text-xs table-auto">
+          <thead class="bg-slate-100/80 text-slate-700 uppercase font-bold border-b border-slate-200 text-[11px]">
+            <tr>
+              <th onclick="ordenarRevProfes('profesor')" class="py-2.5 px-2.5 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1">
+                  <span>Profesor</span>
+                  <i id="sort-rev-prof-profesor" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('departamento')" class="py-2.5 px-2 cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center space-x-1">
+                  <span>Departamento</span>
+                  <i id="sort-rev-prof-departamento" class="fa-solid fa-sort text-slate-400 text-[10px]"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('tutorFP')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1 leading-tight">
+                  <span class="text-center">Tutor<br>FP</span>
+                  <i id="sort-rev-prof-tutorFP" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('equipoDirectivo')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1 leading-tight">
+                  <span class="text-center">Eq.<br>Dir.</span>
+                  <i id="sort-rev-prof-equipoDirectivo" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('guardias')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1">
+                  <span>Guardias</span>
+                  <i id="sort-rev-prof-guardias" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('atencionFamilias')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1">
+                  <span>Familias</span>
+                  <i id="sort-rev-prof-atencionFamilias" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('reunionDepartamento')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1 leading-tight">
+                  <span class="text-center">Reun.<br>Dpto</span>
+                  <i id="sort-rev-prof-reunionDepartamento" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('autorizadas')" class="py-2.5 px-1.5 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors" title="Complementarias Autorizadas">
+                <div class="flex items-center justify-center space-x-1 leading-tight">
+                  <span class="text-center">Comp.<br>Aut.</span>
+                  <i id="sort-rev-prof-autorizadas" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('totalComplementarias')" class="py-2.5 px-1.5 text-center font-bold cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1 leading-tight">
+                  <span class="text-center">Total<br>Comp.</span>
+                  <i id="sort-rev-prof-totalComplementarias" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('lectivas')" class="py-2.5 px-1.5 text-center font-bold cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1">
+                  <span>Lectivas</span>
+                  <i id="sort-rev-prof-lectivas" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('totalPresencia')" class="py-2.5 px-1.5 text-center font-bold cursor-pointer hover:bg-slate-200 select-none transition-colors" title="Permanencia Total">
+                <div class="flex items-center justify-center space-x-1">
+                  <span>Perm.</span>
+                  <i id="sort-rev-prof-totalPresencia" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th onclick="ordenarRevProfes('estado')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-slate-200 select-none transition-colors">
+                <div class="flex items-center justify-center space-x-1">
+                  <span>Estado</span>
+                  <i id="sort-rev-prof-estado" class="fa-solid fa-sort text-slate-400 text-[10px] flex-shrink-0"></i>
+                </div>
+              </th>
+              <th class="py-2.5 px-2 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRevProfes" class="divide-y divide-slate-100">
+            <tr><td colspan="13" class="py-8 text-center text-slate-400">Cargando revisión de profesores...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Detalle Grupo / Profesor -->
+  <div id="modalDetalleRevision" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[85vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="modalDetalleTitulo" class="font-bold text-base">Desglose</h3>
+          <p id="modalDetalleSubtitulo" class="text-xs text-slate-300"></p>
+        </div>
+        <button type="button" onclick="cerrarModalDetalle()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="modalDetalleContenido" class="p-6 overflow-y-auto space-y-4 text-xs">
+      </div>
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <a href="/preparacion?modo=edicion#edicion-sesiones" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center space-x-1">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Ir a Edición de Sesiones Lectivas</span>
+        </a>
+        <button type="button" onclick="cerrarModalDetalle()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/revision.js?v=20261207_rev_v4"></script>
+</body>
+</html>
